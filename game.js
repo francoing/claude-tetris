@@ -722,13 +722,21 @@ function init() {
   animId = requestAnimationFrame(loop);
 }
 
+// Teclas que controlan la partida: con el juego detenido (menú de pausa abierto,
+// pantalla de inicio o game over) se neutralizan sin actuar, para que no desplacen
+// la página mientras el menú está abierto.
+const GAME_KEYS = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space', 'KeyX']);
+
 document.addEventListener('keydown', e => {
   // Si el foco está en un control (selector de skin/nivel, campo de nombre, botón del
   // menú), las teclas son para ese control y no para la partida.
   if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement) return;
   if (e.target instanceof HTMLButtonElement) return;
   if (e.code === 'KeyP' || e.code === 'Escape') { togglePause(); return; }
-  if (!started || paused || gameOver) return;
+  if (!started || paused || gameOver) {
+    if (GAME_KEYS.has(e.code)) e.preventDefault();
+    return;
+  }
   switch (e.code) {
     case 'ArrowLeft':
       if (!collide(current.shape, current.x - 1, current.y)) current.x--;
